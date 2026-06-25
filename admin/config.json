@@ -1,0 +1,26 @@
+{
+  "seo": {
+    "title": "陸號行旅 | hotel6 - 台北西門町住宿",
+    "description": "陸號行旅 hotel6 — 台北萬華西門町背包客首選住宿。提供盥洗、休息及限量咖啡，步行至捷運站5分鐘。簡單乾淨優雅，探索台北第一站。",
+    "keywords": "台北住宿,西門町旅館,萬華背包客,陸號行旅,台北便宜休息,西門町住宿推薦,西門町背包客棧,hotel6 Taipei,萬華住宿,西門町平價住宿"
+  },
+  "images": {
+    "about": "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80",
+    "room1": "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600&q=80",
+    "room2": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80",
+    "room3": "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&q=80",
+    "branch1": "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=600&q=80",
+    "branch2": "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=600&q=80",
+    "branch3": "https://images.unsplash.com/photo-1585620385456-4759b9f0c56f?w=600&q=80"
+  },
+  "video": {
+    "embed": "<iframe src=\"https://www.youtube.com/embed/dQw4w9WgXcQ\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  "booking": {
+    "url": "https://www.booking.com/searchresults.html?ss=Ximending,Taipei"
+  },
+  "contact": {
+    "phone": "+886-2-2375-XXXX",
+    "email": "x.rs@hotel6.com.tw"
+  }
+}

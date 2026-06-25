@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>後台管理 · 陸號行旅 hotel6</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  background:#F5F0E8;color:#2C2416;line-height:1.6
+}
+.admin-header{
+  background:#2C2416;color:#D4C4B0;padding:16px 24px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px
+}
+.admin-header h1{font-size:1.15rem;font-weight:600;color:#fff}
+.admin-header h1 small{font-weight:400;font-size:.8rem;color:#9B8B7A;margin-left:8px}
+.admin-header a{color:#C4A882;font-size:.82rem;text-decoration:none}
+.admin-header a:hover{color:#fff}
+.container{max-width:960px;margin:0 auto;padding:32px 24px}
+.section-card{
+  background:#fff;border-radius:12px;padding:28px;margin-bottom:24px;
+  box-shadow:0 2px 8px rgba(0,0,0,.05)
+}
+.section-card h2{
+  font-size:1rem;font-weight:700;color:#5C4B3A;margin-bottom:8px;padding-bottom:8px;
+  border-bottom:2px solid #F0E8DC;display:flex;align-items:center;gap:8px
+}
+.section-card h2 .count{font-size:.75rem;color:#9B8B7A;font-weight:400}
+.form-group{margin-top:16px}
+.form-group label{display:block;font-size:.82rem;font-weight:600;color:#5C4B3A;margin-bottom:4px}
+.form-group .hint{font-size:.75rem;color:#9B8B7A;margin-bottom:6px}
+.form-group input,.form-group textarea,.form-group select{
+  width:100%;padding:10px 14px;border:1px solid #E0D5C6;border-radius:8px;
+  font-size:.88rem;font-family:inherit;background:#FAF7F2;transition:border-color .3s;color:#2C2416
+}
+.form-group input:focus,.form-group textarea:focus{outline:none;border-color:#9B8B7A}
+.form-group textarea{resize:vertical;min-height:60px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.btn{
+  display:inline-block;padding:10px 24px;border-radius:8px;font-size:.85rem;
+  font-weight:600;cursor:pointer;border:none;transition:all .3s
+}
+.btn-primary{background:#5C4B3A;color:#fff}
+.btn-primary:hover{background:#4A3C2E}
+.btn-outline{background:transparent;color:#5C4B3A;border:2px solid #5C4B3A}
+.btn-outline:hover{background:#5C4B3A;color:#fff}
+.btn-danger{background:#B85C5C;color:#fff}
+.btn-danger:hover{background:#9A4A4A}
+.btn-success{background:#5C8A5C;color:#fff}
+.btn-success:hover{background:#4A7A4A}
+.btn-sm{padding:6px 14px;font-size:.78rem}
+.btn-group{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+#saveFeedback{font-size:.85rem;margin-top:12px;padding:8px 12px;border-radius:6px;display:none}
+#saveFeedback.success{display:block;background:#E8F5E8;color:#3D6B3D}
+#saveFeedback.error{display:block;background:#FDE8E8;color:#B85C5C}
+.tab-bar{display:flex;gap:2px;margin-bottom:24px;flex-wrap:wrap;background:#E8DDCF;border-radius:8px;padding:4px}
+.tab-bar button{
+  padding:8px 20px;border:none;background:transparent;border-radius:6px;
+  font-size:.82rem;cursor:pointer;color:#5C4B3A;font-weight:500;transition:all .3s
+}
+.tab-bar button.active{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.preview-link{font-size:.78rem;color:#9B8B7A;margin-top:4px}
+.preview-link a{color:#9B8B7A;text-decoration:underline}
+code{background:#F5F0E8;padding:2px 6px;border-radius:4px;font-size:.78rem;color:#5C4B3A}
+.import-area{margin-top:16px}
+.import-area textarea{min-height:200px;font-family:monospace;font-size:.82rem}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="admin-header">
+  <h1>⚙ 陸號行旅 後台管理 <small>hotel6 Admin</small></h1>
+  <div>
+    <a href="../index.html" target="_blank">🔗 檢視網站</a>
+    <span style="color:#7A6B5A;margin:0 8px">|</span>
+    <a href="#" onclick="exportConfig()">📥 匯出設定</a>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <button class="active" onclick="switchTab('seo')">🔍 SEO 關鍵字</button>
+    <button onclick="switchTab('images')">🖼 圖片管理</button>
+    <button onclick="switchTab('video')">🎬 影片嵌入</button>
+    <button onclick="switchTab('booking')">🔗 訂房設定</button>
+    <button onclick="switchTab('contact')">📞 聯絡資訊</button>
+    <button onclick="switchTab('import')">📂 匯入 / 匯出</button>
+  </div>
+
+  <!-- ===== SEO TAB ===== -->
+  <div class="tab-content active" id="tab-seo">
+    <div class="section-card">
+      <h2>🔍 SEO 搜尋引擎最佳化</h2>
+      <div class="form-group">
+        <label>網頁標題 (Title Tag)</label>
+        <div class="hint">顯示在瀏覽器分頁和搜尋結果標題，建議 50-60 字元</div>
+        <input type="text" id="seoTitle" value="陸號行旅 | hotel6 - 台北西門町住宿">
+      </div>
+      <div class="form-group">
+        <label>Meta 描述 (Meta Description)</label>
+        <div class="hint">搜尋結果中的簡介文字，建議 120-160 字元，包含關鍵字</div>
+        <textarea id="seoDescription" rows="3">陸號行旅 hotel6 — 台北萬華西門町背包客首選住宿。提供盥洗、休息及限量咖啡，步行至捷運站5分鐘。簡單乾淨優雅，探索台北第一站。</textarea>
+      </div>
+      <div class="form-group">
+        <label>Meta 關鍵字 (Meta Keywords)</label>
+        <div class="hint">用逗號分隔，包含中英文關鍵字</div>
+        <textarea id="seoKeywords" rows="2">台北住宿,西門町旅館,萬華背包客,陸號行旅,台北便宜休息,西門町住宿推薦,西門町背包客棧,hotel6 Taipei,萬華住宿,西門町平價住宿</textarea>
+      </div>
+      <div class="form-group">
+        <label>Google AdSense 發布商 ID</label>
+        <div class="hint">格式：ca-pub-XXXXXXXXXXXXXX</div>
+        <input type="text" id="adsenseId" value="ca-pub-XXXXXXXXXXXXXX">
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="saveSEO()">💾 儲存 SEO 設定</button>
+      </div>
+      <div id="seoFeedback" class="preview-link" style="margin-top:8px">
+        💡 提示：修改後會即時生效於網站。Google 可能需要數天重新索引。
+      </div>
+    </div>
+    <div class="section-card">
+      <h2>📋 SEO 常見關鍵字建議</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+        <code style="cursor:pointer" onclick="addKeyword(this)">台北平價住宿</code>
+        <code style="cursor:pointer" onclick="addKeyword(this)">西門町休息</code>
+        <code style="cursor:pointer" onclick="addKeyword(this)">萬華旅館推薦</code>
+        <code style="cursor:pointer" onclick="addKeyword(this)">台北背包客棧</code>
+        <code style="cursor:pointer" onclick="addKeyword(this)">西門町便宜住宿</code>
+        <code style="cursor:pointer" onclick="addKeyword(this)">台北車站附近住宿</code>
+        <code style="cursor:pointer" onclick="addKeyword(this)">Ximending budget hotel</code>
+        <code style="cursor:pointer" onclick="addKeyword(this)">Taipei backpacker hostel</code>
+        <code style="cursor:pointer" onclick="addKeyword(this)">萬華區住宿</code>
+        <code style="cursor:pointer" onclick="addKeyword(this)">西門捷運站住宿</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== IMAGES TAB ===== -->
+  <div class="tab-content" id="tab-images">
+    <div class="section-card">
+      <h2>🖼 圖片連結管理</h2>
+      <p style="font-size:.82rem;color:#6B5D4E;margin-bottom:12px">輸入各區塊的圖片網址（支援 Unsplash、Imgur 等外部連結），儲存後網站會立即更新</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>關於我們 (About)</label>
+          <input type="url" id="imgAbout" value="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80">
+        </div>
+        <div class="form-group">
+          <label>客房1 — 標準雙人房</label>
+          <input type="url" id="imgRoom1" value="https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600&q=80">
+        </div>
+        <div class="form-group">
+          <label>客房2 — 小家庭房</label>
+          <input type="url" id="imgRoom2" value="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80">
+        </div>
+        <div class="form-group">
+          <label>客房3 — 背包客房</label>
+          <input type="url" id="imgRoom3" value="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&q=80">
+        </div>
+        <div class="form-group">
+          <label>本館 (Branch 1)</label>
+          <input type="url" id="imgBranch1" value="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=600&q=80">
+        </div>
+        <div class="form-group">
+          <label>二館 (Branch 2)</label>
+          <input type="url" id="imgBranch2" value="https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=600&q=80">
+        </div>
+        <div class="form-group">
+          <label>三館 (Branch 3)</label>
+          <input type="url" id="imgBranch3" value="https://images.unsplash.com/photo-1585620385456-4759b9f0c56f?w=600&q=80">
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="saveImages()">💾 儲存圖片設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VIDEO TAB ===== -->
+  <div class="tab-content" id="tab-video">
+    <div class="section-card">
+      <h2>🎬 影片 / 影像嵌入</h2>
+      <div class="form-group">
+        <label>YouTube / Vimeo 嵌入 HTML</label>
+        <div class="hint">貼上 YouTube 或 Vimeo 的嵌入 iframe 代碼。例如從 YouTube 點「分享」→「嵌入」複製</div>
+        <textarea id="videoEmbed" rows="4"><iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen loading="lazy"></iframe></textarea>
+      </div>
+      <div style="background:#F0E8DC;border-radius:8px;padding:16px;margin-top:12px">
+        <p style="font-size:.82rem;color:#6B5D4E">
+          🔗 <strong>快速插入 YouTube 影片：</strong><br>
+          1. 打開 YouTube 影片<br>
+          2. 點「分享」→「嵌入」<br>
+          3. 複製整段 &lt;iframe&gt; 代碼<br>
+          4. 貼到上方文字框<br>
+          5. 點「儲存影片設定」
+        </p>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="saveVideo()">💾 儲存影片設定</button>
+        <button class="btn btn-outline" onclick="previewVideo()">👁 預覽影片</button>
+      </div>
+      <div id="videoPreview" style="margin-top:16px;max-width:560px;display:none"></div>
+    </div>
+  </div>
+
+  <!-- ===== BOOKING TAB ===== -->
+  <div class="tab-content" id="tab-booking">
+    <div class="section-card">
+      <h2>🔗 訂房按鈕設定</h2>
+      <div class="form-group">
+        <label>訂房連結 URL (Booking URL)</label>
+        <div class="hint">點擊「立即訂房」按鈕後前往的頁面。可連結到 Booking.com、Agoda、官網訂房頁等</div>
+        <input type="url" id="bookingUrl" value="https://www.booking.com/searchresults.html?ss=Ximending,Taipei">
+      </div>
+      <div style="background:#F0E8DC;border-radius:8px;padding:16px;margin-top:12px">
+        <p style="font-size:.82rem;color:#6B5D4E">
+          📌 <strong>常見訂房平台連結範例：</strong><br>
+          • Booking.com：<code>https://www.booking.com/searchresults.html?ss=Ximending,Taipei</code><br>
+          • Agoda：<code>https://www.agoda.com/search?city=16339&checkIn=&checkOut=</code><br>
+          • 自有官網：輸入您的官網訂房頁面網址<br><br>
+          ⚠️ 本網站不涉及金流處理，訂房將導向您指定的外部頁面。
+        </p>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="saveBooking()">💾 儲存訂房設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CONTACT TAB ===== -->
+  <div class="tab-content" id="tab-contact">
+    <div class="section-card">
+      <h2>📞 聯絡資訊管理</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>聯絡電話</label>
+          <input type="text" id="contactPhone" value="+886-2-2375-XXXX">
+        </div>
+        <div class="form-group">
+          <label>電子郵件</label>
+          <input type="email" id="contactEmail" value="x.rs@hotel6.com.tw">
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="saveContact()">💾 儲存聯絡資訊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== IMPORT/EXPORT TAB ===== -->
+  <div class="tab-content" id="tab-import">
+    <div class="section-card">
+      <h2>📂 匯出完整設定</h2>
+      <p style="font-size:.82rem;color:#6B5D4E;margin-bottom:12px">匯出所有設定為 JSON 檔案，便於備份或轉移到其他裝置。</p>
+      <button class="btn btn-primary" onclick="exportConfig()">📥 下載設定檔 (config.json)</button>
+    </div>
+    <div class="section-card">
+      <h2>📂 匯入設定</h2>
+      <p style="font-size:.82rem;color:#6B5D4E;margin-bottom:12px">貼上先前匯出的 JSON 設定內容，然後點擊「匯入設定」。</p>
+      <div class="import-area">
+        <textarea id="importJson" placeholder="在此貼上 JSON 設定內容..."></textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-success" onclick="importConfig()">📤 匯入設定</button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('importJson').value=''">清除</button>
+      </div>
+    </div>
+    <div class="section-card">
+      <h2>🔄 還原預設值</h2>
+      <p style="font-size:.82rem;color:#6B5D4E;margin-bottom:12px">將所有設定還原為初始預設值。</p>
+      <button class="btn btn-danger" onclick="resetDefaults()">⚠️ 還原預設值</button>
+    </div>
+  </div>
+
+  <!-- Save Feedback -->
+  <div id="saveFeedback"></div>
+</div>
+
+<script>
+// ===== CONFIG STORAGE =====
+function getConfig(){
+  try {
+    var cfg = JSON.parse(localStorage.getItem('ximenstay_config'));
+    return cfg || getDefaultConfig();
+  } catch(e){ return getDefaultConfig(); }
+}
+function saveConfig(cfg){
+  localStorage.setItem('ximenstay_config', JSON.stringify(cfg, null, 2));
+  return true;
+}
+function getDefaultConfig(){
+  return {
+    seo: {
+      title: "陸號行旅 | hotel6 - 台北西門町住宿",
+      description: "陸號行旅 hotel6 — 台北萬華西門町背包客首選住宿。提供盥洗、休息及限量咖啡，步行至捷運站5分鐘。簡單乾淨優雅，探索台北第一站。",
+      keywords: "台北住宿,西門町旅館,萬華背包客,陸號行旅,台北便宜休息,西門町住宿推薦,西門町背包客棧,hotel6 Taipei,萬華住宿,西門町平價住宿"
+    },
+    adsense: { id: "ca-pub-XXXXXXXXXXXXXX" },
+    images: {
+      about: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80",
+      room1: "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600&q=80",
+      room2: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80",
+      room3: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&q=80",
+      branch1: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=600&q=80",
+      branch2: "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=600&q=80",
+      branch3: "https://images.unsplash.com/photo-1585620385456-4759b9f0c56f?w=600&q=80"
+    },
+    video: {
+      embed: '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen loading="lazy"></iframe>'
+    },
+    booking: {
+      url: "https://www.booking.com/searchresults.html?ss=Ximending,Taipei"
+    },
+    contact: {
+      phone: "+886-2-2375-XXXX",
+      email: "x.rs@hotel6.com.tw"
+    }
+  };
+}
+
+// ===== SAVE FUNCTIONS =====
+function saveSEO(){
+  var cfg = getConfig();
+  cfg.seo = {
+    title: document.getElementById('seoTitle').value,
+    description: document.getElementById('seoDescription').value,
+    keywords: document.getElementById('seoKeywords').value
+  };
+  cfg.adsense = { id: document.getElementById('adsenseId').value };
+  saveConfig(cfg);
+  showFeedback('seoFeedback', '✅ SEO 設定已儲存！', 'success');
+}
+function saveImages(){
+  var cfg = getConfig();
+  cfg.images = {
+    about: document.getElementById('imgAbout').value,
+    room1: document.getElementById('imgRoom1').value,
+    room2: document.getElementById('imgRoom2').value,
+    room3: document.getElementById('imgRoom3').value,
+    branch1: document.getElementById('imgBranch1').value,
+    branch2: document.getElementById('imgBranch2').value,
+    branch3: document.getElementById('imgBranch3').value
+  };
+  saveConfig(cfg);
+  showFeedback('saveFeedback', '✅ 圖片設定已儲存！重新整理網站即可看到新圖片。', 'success');
+}
+function saveVideo(){
+  var cfg = getConfig();
+  cfg.video = { embed: document.getElementById('videoEmbed').value };
+  saveConfig(cfg);
+  showFeedback('saveFeedback', '✅ 影片設定已儲存！', 'success');
+}
+function saveBooking(){
+  var cfg = getConfig();
+  cfg.booking = { url: document.getElementById('bookingUrl').value };
+  saveConfig(cfg);
+  showFeedback('saveFeedback', '✅ 訂房連結已儲存！目前連結：' + cfg.booking.url, 'success');
+}
+function saveContact(){
+  var cfg = getConfig();
+  cfg.contact = {
+    phone: document.getElementById('contactPhone').value,
+    email: document.getElementById('contactEmail').value
+  };
+  saveConfig(cfg);
+  showFeedback('saveFeedback', '✅ 聯絡資訊已儲存！', 'success');
+}
+
+// ===== LOAD CONFIG INTO FORM =====
+function loadConfigToForm(){
+  var cfg = getConfig();
+  if(cfg.seo){
+    document.getElementById('seoTitle').value = cfg.seo.title || '';
+    document.getElementById('seoDescription').value = cfg.seo.description || '';
+    document.getElementById('seoKeywords').value = cfg.seo.keywords || '';
+  }
+  if(cfg.adsense) document.getElementById('adsenseId').value = cfg.adsense.id || 'ca-pub-XXXXXXXXXXXXXX';
+  if(cfg.images){
+    document.getElementById('imgAbout').value = cfg.images.about || '';
+    document.getElementById('imgRoom1').value = cfg.images.room1 || '';
+    document.getElementById('imgRoom2').value = cfg.images.room2 || '';
+    document.getElementById('imgRoom3').value = cfg.images.room3 || '';
+    document.getElementById('imgBranch1').value = cfg.images.branch1 || '';
+    document.getElementById('imgBranch2').value = cfg.images.branch2 || '';
+    document.getElementById('imgBranch3').value = cfg.images.branch3 || '';
+  }
+  if(cfg.video) document.getElementById('videoEmbed').value = cfg.video.embed || '';
+  if(cfg.booking) document.getElementById('bookingUrl').value = cfg.booking.url || '';
+  if(cfg.contact){
+    document.getElementById('contactPhone').value = cfg.contact.phone || '';
+    document.getElementById('contactEmail').value = cfg.contact.email || '';
+  }
+}
+
+// ===== TABS =====
+function switchTab(name){
+  document.querySelectorAll('.tab-content').forEach(function(el){ el.classList.remove('active'); });
+  document.querySelectorAll('.tab-bar button').forEach(function(el){ el.classList.remove('active'); });
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelector('.tab-bar button[onclick*="' + name + '"]').classList.add('active');
+}
+
+// ===== FEEDBACK =====
+function showFeedback(elId, msg, type){
+  var el = document.getElementById(elId);
+  el.textContent = msg;
+  el.className = type;
+  setTimeout(function(){ el.className = ''; }, 4000);
+}
+
+// ===== EXPORT / IMPORT =====
+function exportConfig(){
+  var cfg = getConfig();
+  var blob = new Blob([JSON.stringify(cfg, null, 2)], {type: 'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ximenstay-config.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showFeedback('saveFeedback', '📥 設定已下載為 ximenstay-config.json', 'success');
+}
+function importConfig(){
+  var raw = document.getElementById('importJson').value.trim();
+  if(!raw){ showFeedback('saveFeedback', '⚠️ 請先貼上 JSON 設定內容', 'error'); return; }
+  try {
+    var cfg = JSON.parse(raw);
+    if(!cfg.seo) throw new Error('缺少 seo 欄位');
+    saveConfig(cfg);
+    loadConfigToForm();
+    showFeedback('saveFeedback', '✅ 設定已成功匯入！', 'success');
+    document.getElementById('importJson').value = '';
+  } catch(e){
+    showFeedback('saveFeedback', '⚠️ JSON 格式錯誤：' + e.message, 'error');
+  }
+}
+function resetDefaults(){
+  if(!confirm('確定要還原所有設定為預設值嗎？此操作無法復原。')) return;
+  var cfg = getDefaultConfig();
+  saveConfig(cfg);
+  loadConfigToForm();
+  showFeedback('saveFeedback', '🔄 已還原為預設值！', 'success');
+}
+
+// ===== VIDEO PREVIEW =====
+function previewVideo(){
+  var embed = document.getElementById('videoEmbed').value;
+  var el = document.getElementById('videoPreview');
+  if(!embed){
+    el.style.display = 'block';
+    el.innerHTML = '<div style="padding:24px;background:#F5F0E8;border-radius:8px;color:#9B8B7A;text-align:center">請先貼上影片嵌入碼</div>';
+    return;
+  }
+  el.style.display = 'block';
+  el.innerHTML = '<div style="aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000">' + embed + '</div>';
+}
+
+// ===== ADD KEYWORD =====
+function addKeyword(el){
+  var ta = document.getElementById('seoKeywords');
+  var kw = el.textContent.trim();
+  var vals = ta.value.split(',').map(function(v){ return v.trim(); });
+  if(vals.indexOf(kw) === -1){
+    vals.push(kw);
+    ta.value = vals.join(',');
+  }
+}
+
+// ===== INIT =====
+loadConfigToForm();
+</script>
+</body>
+</html>
